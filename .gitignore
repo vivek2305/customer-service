@@ -1,5 +1,7 @@
 .gradle
-/build/
+build/
+
+gradle
 
 # Ignore Gradle GUI config
 gradle-app.setting
@@ -10,5 +12,14 @@ gradle-app.setting
 # Cache of project
 .gradletasknamecache
 
+.DS_Store
+*.DS_Store
+/.DS_Store
+*/.DS_Store
+/.gradle/
+/build/
+/bin/
+.settings/
+/.idea
 # # Work around https://youtrack.jetbrains.com/issue/IDEA-116898
 # gradle/wrapper/gradle-wrapper.properties
