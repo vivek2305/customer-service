@@ -47,7 +47,7 @@ public class OnBoardingApiService {
         save(otpRequest.getPhoneNumber(),otp);
     }
     private String generateSNSTextMessage(String otp, String hashKey) {
-        return "Your Aern app verification code is " + otp + " - ThankYou.\n" + hashKey;
+        return "Your Aern app verification code is " + otp + "\n- Thank You.\n" + hashKey;
     }
 
     private void save(String phoneNumber, String otp) {

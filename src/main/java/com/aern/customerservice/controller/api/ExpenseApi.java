@@ -2,6 +2,7 @@ package com.aern.customerservice.controller.api;
 
 import com.aern.customerservice.model.expenses.ExpenseRequest;
 import com.aern.customerservice.model.expenses.MessageTransactions;
+import com.aern.customerservice.model.expenses.SingleExpenseRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -51,4 +52,7 @@ public interface ExpenseApi {
     ResponseEntity<MessageTransactions> getLastTransactions(@PathVariable String phoneNumber,
                                                             @RequestParam(required = true) String transactionMode,
                                                             @RequestParam(required = true) String value);
+
+    @PostMapping(path = "/transaction" , consumes = {"application/json"} , produces = {"application/json"})
+    ResponseEntity<?> postTransaction(@RequestBody @Valid SingleExpenseRequest expenseRequest);
 }

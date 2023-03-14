@@ -3,6 +3,7 @@ package com.aern.customerservice.controller.resouce;
 import com.aern.customerservice.controller.api.ExpenseApi;
 import com.aern.customerservice.model.expenses.ExpenseRequest;
 import com.aern.customerservice.model.expenses.MessageTransactions;
+import com.aern.customerservice.model.expenses.SingleExpenseRequest;
 import com.aern.customerservice.service.expense.ExpenseApiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,5 +54,14 @@ public class ExpenseApiResource implements ExpenseApi {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(expenseApiService.getLastTransactions(phoneNumber,transactionMode,value));
+    }
+
+    @Override
+    public ResponseEntity<?> postTransaction(SingleExpenseRequest expenseRequest) {
+        LOGGER.info("RECEIVED Request for Saving Transaction for phoneNumber :{}",
+                expenseRequest.getPhoneNumber());
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(expenseApiService.postSingleTransaction(expenseRequest));
     }
 }

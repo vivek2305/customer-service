@@ -32,8 +32,11 @@ public class Messages {
                 || body.contains("airport") || body.contains("property") || body.contains("investment")
                 || body.contains("equipped") || body.contains("requesting") || body.contains("invest")
                 || body.contains("migrated") || body.contains("network") || body.contains("awb")
-                || body.contains("edition")
-                || body.contains("invoice") || body.contains("registration") || body.contains("instructions")
+                || body.contains("edition") || body.contains("admission") || body.contains("xstream")
+                || body.contains("fiber") || body.contains("invoice") || body.contains("registration")
+                || body.contains("instructions") || body.contains("homes") || body.contains("bhk")
+                || body.contains("locker") || body.contains("bookings") || body.contains("open")
+                || body.contains("sodexo") || body.contains("netmeds") || body.contains("low") || body.contains("free")
                 || body.contains("missed") || body.contains("anytime") || body.contains("subscription"));
     }
 }

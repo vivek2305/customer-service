@@ -5,6 +5,7 @@ import com.aern.customerservice.model.expenses.ExpenseRequest;
 import com.aern.customerservice.model.expenses.MessageTransaction;
 import com.aern.customerservice.model.expenses.Messages;
 import com.aern.customerservice.model.expenses.MessageTransactions;
+import com.aern.customerservice.model.expenses.SingleExpenseRequest;
 import com.aern.customerservice.repository.ExpensesRepository;
 import com.aern.customerservice.repository.GraphRepository;
 import com.aern.customerservice.service.MerchantService;
@@ -22,6 +23,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -60,7 +62,7 @@ public class ExpenseApiService {
                         .address(messages.getAddress()).build()).collect(Collectors.toList());
         tT = tT.stream()
                 .filter(t -> !t.filterTxn()).collect(Collectors.toList());
-        LOGGER.info("AFTER applying filters totalCount:{}" , tT.size());
+        LOGGER.info("AFTER applying filters totalCount:{}", tT.size());
         for (Messages m : tT) {
             try {
                 String merchant = MerchantExtractor.getMerchant(m.getBody());
@@ -101,24 +103,24 @@ public class ExpenseApiService {
         }
         if (Objects.isNull(referenceNo) && Objects.nonNull(fromDate) && Objects.nonNull(toDate) &&
                 Objects.isNull(category) && Objects.nonNull(pageNo) && Objects.nonNull(pageCount)) {
-            return getTransactionsByTransactionDates(phoneNumber,fromDate,toDate,pageNo,pageCount);
+            return getTransactionsByTransactionDates(phoneNumber, fromDate, toDate, pageNo, pageCount, transactionMode);
         }
-        if (Objects.isNull(referenceNo)&& Objects.isNull(fromDate) && Objects.isNull(toDate) &&
+        if (Objects.isNull(referenceNo) && Objects.isNull(fromDate) && Objects.isNull(toDate) &&
                 Objects.nonNull(category) && Objects.nonNull(pageNo) && Objects.nonNull(pageCount)) {
-            return getTransactionsByCategory(phoneNumber,category,pageNo,pageCount);
+            return getTransactionsByCategory(phoneNumber, category, pageNo, pageCount);
         }
-        if (Objects.nonNull(info) && info){
+        if (Objects.nonNull(info) && info) {
             return getCreditDebitAmountInfo(phoneNumber);
         }
-        return getTransactionByTransactionMode(phoneNumber,transactionMode,pageNo,pageCount);
+        return getTransactionByTransactionMode(phoneNumber, transactionMode, pageNo, pageCount);
     }
 
     private MessageTransactions getCreditDebitAmountInfo(String phoneNumber) {
-        Double debitAmount = graphRepository.queryByTransType("DEBIT" , phoneNumber);
-        Double creditAmount = graphRepository.queryByTransType("CREDIT" , phoneNumber);
+        Double debitAmount = graphRepository.queryByTransType("DEBIT", phoneNumber);
+        Double creditAmount = graphRepository.queryByTransType("CREDIT", phoneNumber);
         return MessageTransactions.builder()
-                .creditAmount(creditAmount== null ? 0.0 : creditAmount)
-                .debitAmount(debitAmount== null ? 0.0 : debitAmount).build();
+                .creditAmount(creditAmount == null ? 0.0 : creditAmount)
+                .debitAmount(debitAmount == null ? 0.0 : debitAmount).build();
     }
 
     private MessageTransactions getTransactionsByReferenceNo(String phoneNumber, String referenceNo) {
@@ -129,82 +131,135 @@ public class ExpenseApiService {
         BeanUtils.copyProperties(expenseTransaction, transaction);
         return MessageTransactions.builder().transaction(transaction).build();
     }
+
     private MessageTransactions getTransactionsByTransactionDates(String phoneNumber, String fromDate, String toDate,
-                                                                  String pageNo, String pageCount) {
-        LOGGER.info("fetching transactions by fromDate :{} , toDate :{}", fromDate,toDate);
+                                                                  String pageNo, String pageCount, String transactionMode) {
+        LOGGER.info("fetching transactions by fromDate :{} , toDate :{}", fromDate, toDate);
         LocalDate fromLocalDate = LocalDate.parse(fromDate);
         LocalDate toLocalDate = LocalDate.parse(toDate);
-        Pageable pageable = PageRequest.of(Integer.parseInt(pageNo) , Integer.parseInt(pageCount) ,
+        Pageable pageable = PageRequest.of(Integer.parseInt(pageNo), Integer.parseInt(pageCount),
                 Sort.by("transactionDate").descending());
         List<MessageTransaction> messageTransactions = new ArrayList<>();
         Page<ExpenseTransactionEntity> transactionEntityPage;
-        if (Objects.equals(fromLocalDate,toLocalDate)) {
-            transactionEntityPage = expensesRepository.findByPhoneNumberAndTransactionDate(phoneNumber, fromLocalDate, pageable);
+        if (Objects.equals(fromLocalDate, toLocalDate)) {
+            transactionEntityPage = expensesRepository.findByPhoneNumberAndTransactionDate(phoneNumber, fromLocalDate,
+                    pageable);
             transactionEntityPage.getContent()
                     .forEach(t -> {
                         MessageTransaction transaction = new MessageTransaction();
-                        BeanUtils.copyProperties(t,transaction);
+                        BeanUtils.copyProperties(t, transaction);
                         messageTransactions.add(transaction);
                     });
-        }else {
+        } else {
             transactionEntityPage = expensesRepository.findByPhoneNumberAndTransactionDateBetween(phoneNumber, fromLocalDate,
                     toLocalDate, pageable);
-            transactionEntityPage.getContent()
-                    .forEach(t -> {
-                        MessageTransaction transaction = new MessageTransaction();
-                        BeanUtils.copyProperties(t,transaction);
-                        messageTransactions.add(transaction);
-                    });
+            List<ExpenseTransactionEntity> entityList;
+            if (StringUtils.hasText(transactionMode)) {
+                entityList = transactionEntityPage.getContent().
+                        stream().filter(t -> t.getTransactionType().equals(transactionMode))
+                        .collect(Collectors.toList());
+                entityList.forEach(t -> {
+                    MessageTransaction transaction = new MessageTransaction();
+                    BeanUtils.copyProperties(t, transaction);
+                    messageTransactions.add(transaction);
+                });
+            } else {
+                transactionEntityPage.getContent()
+                        .forEach(t -> {
+                            MessageTransaction transaction = new MessageTransaction();
+                            BeanUtils.copyProperties(t, transaction);
+                            messageTransactions.add(transaction);
+                        });
+            }
         }
         return MessageTransactions.builder().totalElements(transactionEntityPage.getTotalElements())
                 .transactionList(messageTransactions).build();
     }
+
     private MessageTransactions getTransactionsByCategory(String phoneNumber, String category,
                                                           String pageNo, String pageCount) {
-        LOGGER.info("fetching transaction by category :{}" , category);
-        Pageable pageable = PageRequest.of(Integer.parseInt(pageNo) , Integer.parseInt(pageCount) ,
+        LOGGER.info("fetching transaction by category :{}", category);
+        Pageable pageable = PageRequest.of(Integer.parseInt(pageNo), Integer.parseInt(pageCount),
                 Sort.by("transactionDate").descending());
         Page<ExpenseTransactionEntity> transactionEntityPage =
-                expensesRepository.findByPhoneNumberAndCategory(phoneNumber,category,pageable);
+                expensesRepository.findByPhoneNumberAndCategory(phoneNumber, category, pageable);
         List<MessageTransaction> messageTransactions = new ArrayList<>();
         transactionEntityPage.getContent()
                 .forEach(t -> {
                     MessageTransaction transaction = new MessageTransaction();
-                    BeanUtils.copyProperties(t,transaction);
+                    BeanUtils.copyProperties(t, transaction);
                     messageTransactions.add(transaction);
                 });
         return MessageTransactions.builder().totalElements(transactionEntityPage.getTotalElements())
                 .transactionList(messageTransactions).build();
     }
+
     private MessageTransactions getTransactionByTransactionMode(String phoneNumber, String transactionMode,
                                                                 String pageNo, String pageCount) {
-        LOGGER.info("fetching transaction by transactionMode :{}" , transactionMode);
-        Pageable pageable = PageRequest.of(Integer.parseInt(pageNo) , Integer.parseInt(pageCount) ,
+        LOGGER.info("fetching transaction by transactionMode :{}", transactionMode);
+        Pageable pageable = PageRequest.of(Integer.parseInt(pageNo), Integer.parseInt(pageCount),
                 Sort.by("transactionDate").descending());
         Page<ExpenseTransactionEntity> transactionEntityPage =
-                expensesRepository.findByPhoneNumberAndTransactionType(phoneNumber,transactionMode,pageable);
+                expensesRepository.findByPhoneNumberAndTransactionType(phoneNumber, transactionMode, pageable);
         List<MessageTransaction> messageTransactions = new ArrayList<>();
         transactionEntityPage.getContent()
                 .forEach(t -> {
                     MessageTransaction transaction = new MessageTransaction();
-                    BeanUtils.copyProperties(t,transaction);
+                    BeanUtils.copyProperties(t, transaction);
                     messageTransactions.add(transaction);
                 });
         return MessageTransactions.builder().transactionList(messageTransactions).build();
     }
 
     public MessageTransactions getLastTransactions(String phoneNumber, String transactionMode, String value) {
-        Pageable pageable = PageRequest.of(0,Integer.parseInt(value) ,
+        Pageable pageable = PageRequest.of(0, Integer.parseInt(value),
                 Sort.by("transactionDate").descending());
         Page<ExpenseTransactionEntity> transactionEntityPage =
-                expensesRepository.findByPhoneNumberAndTransactionType(phoneNumber,transactionMode,pageable);
+                expensesRepository.findByPhoneNumberAndTransactionType(phoneNumber, transactionMode, pageable);
         List<MessageTransaction> messageTransactions = new ArrayList<>();
         transactionEntityPage.getContent()
                 .forEach(t -> {
                     MessageTransaction transaction = new MessageTransaction();
-                    BeanUtils.copyProperties(t,transaction);
+                    BeanUtils.copyProperties(t, transaction);
                     messageTransactions.add(transaction);
                 });
         return MessageTransactions.builder().transactionList(messageTransactions).build();
+    }
+
+    public MessageTransactions postSingleTransaction(SingleExpenseRequest expenseRequest) {
+        List<Messages> tT = new ArrayList<>();
+        tT.add(Messages.builder()
+                .date(expenseRequest.getTransaction().getDate())
+                .address(expenseRequest.getTransaction().getAddress())
+                .body(expenseRequest.getTransaction().getBody().toLowerCase()).build());
+        tT = tT.stream()
+                .filter(t -> !t.filterTxn()).collect(Collectors.toList());
+        List<ExpenseTransactionEntity> entityList = new ArrayList<>();
+        for (Messages m : tT) {
+            try {
+                String merchant = MerchantExtractor.getMerchant(m.getBody());
+                ExpenseTransactionEntity expenseTransaction = new ExpenseTransactionEntity();
+                expenseTransaction.setExpenseRefNo(UUID.randomUUID().toString());
+                expenseTransaction.setPhoneNumber(expenseRequest.getPhoneNumber());
+                expenseTransaction.setPaymentMode(PaymentModeExtractor.payMode(m.getBody()));
+                expenseTransaction.setMerchant(merchantService.getMerchant(merchant));
+                expenseTransaction.setAmount(AmountExtractor.amount(m.body));
+                expenseTransaction.setTransactionTime(getTransactionTime(m.getDate()));
+                expenseTransaction.setTransactionType(TransactionModeExtractor.transactionMode(m.getBody()));
+                expenseTransaction.setTransactionDate(DateExtractor.localDate(m.getDate()));
+                expenseTransaction.setCategory(merchantService.getCategory(merchant));
+                expenseTransaction.setSms(m.getBody());
+                expenseTransaction.generateExpenseId();
+                entityList.add(expenseTransaction);
+            } catch (Exception ex) {
+                log.error("exception caught processing transaction :{}" + ex.getLocalizedMessage());
+            }
+        }
+        log.info("saving single transactions", entityList.size(), tT.size());
+        expensesRepository.saveAll(entityList);
+        log.info("request processing is completed");
+        MessageTransaction transaction = new MessageTransaction();
+        BeanUtils.copyProperties(entityList.get(0),transaction);
+        return MessageTransactions.builder().transaction(transaction).build();
     }
 }
