@@ -26,4 +26,5 @@ public class MessageTransaction {
     private String transactionTime;
     private LocalDate transactionDate;
     private String sms;
+    private String iconLink;
 }

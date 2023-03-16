@@ -78,6 +78,18 @@ public class ExpenseApiService {
                 expenseTransaction.setCategory(merchantService.getCategory(merchant));
                 expenseTransaction.setSms(m.getBody());
                 expenseTransaction.generateExpenseId();
+                if (expenseTransaction.getMerchant().equals("OTHERS") &&
+                        !expenseTransaction.getPaymentMode().equals("others")) {
+                    String merchants = capitalizeFirstCharacter(expenseTransaction.getPaymentMode()).toUpperCase()+"-"+"TRANSACTION";
+                    expenseTransaction.setMerchant(merchants.toUpperCase());
+                    expenseTransaction.setCategory("TRANSFERS");
+                }else if (expenseTransaction.getMerchant().equals("OTHERS")){
+                    expenseTransaction.setMerchant
+                            (capitalizeFirstCharacter(expenseTransaction.getTransactionType()).toUpperCase()+"-"+"TRANSACTION");
+                    expenseTransaction.setCategory("TRANSFERS");
+                }
+                String category = expenseTransaction.getCategory().toLowerCase();
+                expenseTransaction.setIconLink("https://aern-terms-and-conditions.s3.ap-south-1.amazonaws.com/categories/"+category.toLowerCase()+".svg");
                 entityList.add(expenseTransaction);
             } catch (Exception ex) {
                 log.error("exception caught processing transaction :{}" + ex.getLocalizedMessage());
@@ -150,19 +162,23 @@ public class ExpenseApiService {
                         BeanUtils.copyProperties(t, transaction);
                         messageTransactions.add(transaction);
                     });
+            return MessageTransactions.builder().transactionList(messageTransactions)
+                    .totalElements(transactionEntityPage.getTotalElements()).build();
         } else {
-            transactionEntityPage = expensesRepository.findByPhoneNumberAndTransactionDateBetween(phoneNumber, fromLocalDate,
-                    toLocalDate, pageable);
-            List<ExpenseTransactionEntity> entityList;
+            transactionEntityPage = expensesRepository.findByPhoneNumberAndTransactionDateBetween(phoneNumber,
+                    fromLocalDate,toLocalDate,pageable);
             if (StringUtils.hasText(transactionMode)) {
-                entityList = transactionEntityPage.getContent().
-                        stream().filter(t -> t.getTransactionType().equals(transactionMode))
-                        .collect(Collectors.toList());
-                entityList.forEach(t -> {
-                    MessageTransaction transaction = new MessageTransaction();
-                    BeanUtils.copyProperties(t, transaction);
-                    messageTransactions.add(transaction);
-                });
+                transactionEntityPage.getContent()
+                        .forEach(t -> {
+                            MessageTransaction transaction = new MessageTransaction();
+                            BeanUtils.copyProperties(t, transaction);
+                            messageTransactions.add(transaction);
+                        });
+                List<MessageTransaction> messageTransactionList = messageTransactions.stream()
+                        .filter(mt -> mt.getTransactionType().equals(transactionMode)).collect(Collectors.toList());
+                return MessageTransactions.builder()
+                        .transactionList(messageTransactionList)
+                        .totalElements(Long.valueOf(messageTransactionList.size())).build();
             } else {
                 transactionEntityPage.getContent()
                         .forEach(t -> {
@@ -170,10 +186,11 @@ public class ExpenseApiService {
                             BeanUtils.copyProperties(t, transaction);
                             messageTransactions.add(transaction);
                         });
+                return MessageTransactions.builder()
+                        .transactionList(messageTransactions)
+                        .totalElements(transactionEntityPage.getTotalElements()).build();
             }
         }
-        return MessageTransactions.builder().totalElements(transactionEntityPage.getTotalElements())
-                .transactionList(messageTransactions).build();
     }
 
     private MessageTransactions getTransactionsByCategory(String phoneNumber, String category,
@@ -250,6 +267,19 @@ public class ExpenseApiService {
                 expenseTransaction.setCategory(merchantService.getCategory(merchant));
                 expenseTransaction.setSms(m.getBody());
                 expenseTransaction.generateExpenseId();
+                if (expenseTransaction.getMerchant().equals("OTHERS") &&
+                        !expenseTransaction.getPaymentMode().equals("others")) {
+                    String merchants = capitalizeFirstCharacter(expenseTransaction.getPaymentMode()).toUpperCase()+"-"+"TRANSACTION";
+                    expenseTransaction.setMerchant(merchants);
+                    expenseTransaction.setCategory("TRANSFERS");
+                }else if (expenseTransaction.getMerchant().equals("OTHERS")){
+                    expenseTransaction.setMerchant(
+                            capitalizeFirstCharacter(expenseTransaction.getTransactionType()).toUpperCase()+"-"+"TRANSACTION");
+                    expenseTransaction.setCategory("TRANSFERS");
+                }
+                String category = expenseTransaction.getCategory().toLowerCase();
+                expenseTransaction
+                        .setIconLink("https://aern-terms-and-conditions.s3.ap-south-1.amazonaws.com/categories/"+category+".svg");
                 entityList.add(expenseTransaction);
             } catch (Exception ex) {
                 log.error("exception caught processing transaction :{}" + ex.getLocalizedMessage());
@@ -259,7 +289,16 @@ public class ExpenseApiService {
         expensesRepository.saveAll(entityList);
         log.info("request processing is completed");
         MessageTransaction transaction = new MessageTransaction();
-        BeanUtils.copyProperties(entityList.get(0),transaction);
+        if (Objects.nonNull(entityList)) {
+            BeanUtils.copyProperties(entityList.get(0),transaction);
+            return MessageTransactions.builder().transaction(transaction).build();
+        }
         return MessageTransactions.builder().transaction(transaction).build();
+    }
+
+    private String capitalizeFirstCharacter(String paymentMode) {
+        String result= paymentMode;
+        result = result.substring(0,1).toUpperCase() + result.substring(1).toLowerCase();
+        return result;
     }
 }

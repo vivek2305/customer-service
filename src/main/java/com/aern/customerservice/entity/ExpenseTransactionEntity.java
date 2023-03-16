@@ -46,6 +46,8 @@ public class ExpenseTransactionEntity extends BaseAuditEntity implements Seriali
     private String transactionTime;
     @Column(name = "SMS_BODY" , length = 4000)
     private String sms;
+    @Column(name = "icon_link" , length = 4000)
+    private String iconLink;
 
     public void generateExpenseId() {
         String idString = String.valueOf(amount) + paymentMode + transactionType + sms;

@@ -34,9 +34,16 @@ public class Messages {
                 || body.contains("migrated") || body.contains("network") || body.contains("awb")
                 || body.contains("edition") || body.contains("admission") || body.contains("xstream")
                 || body.contains("fiber") || body.contains("invoice") || body.contains("registration")
-                || body.contains("instructions") || body.contains("homes") || body.contains("bhk")
-                || body.contains("locker") || body.contains("bookings") || body.contains("open")
+                || body.contains("instructions") || body.contains("homes") || body.contains("bhk") || body.contains("treat")
+                || body.contains("locker") || body.contains("bookings") || body.contains("open") || body.contains("bonus")
+                || body.contains("required") || body.contains("wallet") || body.contains("congratulation")
+                || body.contains("profit") || body.contains("term") || body.contains("plan") || body.contains("secure")
                 || body.contains("sodexo") || body.contains("netmeds") || body.contains("low") || body.contains("free")
+                || body.contains("congratulations") || body.contains("insurance") || body.contains("presidential")
+                || body.contains("awaited") || body.contains("celebration") || body.contains("industries")
+                || body.contains("factory") || body.contains("styles") || body.contains("fresh") || body.contains("sip")
+                || body.contains("lenskart") || body.contains("luck") || body.contains("medicals") || body.contains("gift")
+                || body.contains("floor") || body.contains("schemes") || body.contains("servicing") || body.contains("neucoins")
                 || body.contains("missed") || body.contains("anytime") || body.contains("subscription"));
     }
 }

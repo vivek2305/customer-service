@@ -4,6 +4,7 @@ import com.aern.customerservice.entity.ExpenseTransactionEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -23,4 +24,9 @@ public interface ExpensesRepository extends JpaRepository<ExpenseTransactionEnti
     Page<ExpenseTransactionEntity> findByPhoneNumberAndTransactionType(String phoneNumber, String transactionMode,
                                                                        Pageable pageable);
 
+    Page<ExpenseTransactionEntity> findByPhoneNumberAndTransactionTypeAndTransactionDateBetween(String phoneNumber,
+                                                                                                String transactionMode,
+                                                                                                LocalDate fromLocalDate,
+                                                                                                LocalDate toLocalDate,
+                                                                                                Pageable pageable);
 }

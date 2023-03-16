@@ -9,7 +9,7 @@ public class TransactionModeExtractor {
             "|sent|spent)\\b";
 
     public static String transactionMode(String message) {
-        String transactionMode = null;
+        String transactionMode = "null";
         Pattern pattern = Pattern.compile(transactionModeRegex, Pattern.CASE_INSENSITIVE);
         Matcher matcher = pattern.matcher(message);
         if (matcher.find()) {
