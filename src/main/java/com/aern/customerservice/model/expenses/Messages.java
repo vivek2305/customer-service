@@ -41,6 +41,8 @@ public class Messages {
                 || body.contains("sodexo") || body.contains("netmeds") || body.contains("low") || body.contains("free")
                 || body.contains("congratulations") || body.contains("insurance") || body.contains("presidential")
                 || body.contains("awaited") || body.contains("celebration") || body.contains("industries")
+                || body.contains("coding") || body.contains("billion") || body.contains("credit") || body.contains("x-mas")
+                || body.contains("1mgcash") || body.contains("class") || body.contains("smartwatch") || body.contains("future")
                 || body.contains("factory") || body.contains("styles") || body.contains("fresh") || body.contains("sip")
                 || body.contains("lenskart") || body.contains("luck") || body.contains("medicals") || body.contains("gift")
                 || body.contains("floor") || body.contains("schemes") || body.contains("servicing") || body.contains("neucoins")
