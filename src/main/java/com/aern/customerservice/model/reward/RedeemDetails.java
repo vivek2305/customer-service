@@ -21,7 +21,6 @@ public class RedeemDetails {
     private String phoneNumber;
     @NotBlank(message = "scratch card Num cannot be blank")
     private String scratchCardNumber;
-    @NotBlank(message = "upi id annot be blank")
     private String upiId;
     private String scratchCardEncryptedValue;
 

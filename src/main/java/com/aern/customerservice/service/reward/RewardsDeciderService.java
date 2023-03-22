@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -44,7 +45,7 @@ public class RewardsDeciderService {
 
     public String provideScratchCardAmount(){
         String reward,amount;
-        intializeConfigMap();
+        initializeConfigMap();
         reward = calculateAndSend(processorMap);
         try {
             if (reward.equals(BTR_LUCK)) {
@@ -59,7 +60,7 @@ public class RewardsDeciderService {
     }
 
     private void updateCounter(String result) {
-        int counter = 1 + counterMap.get(result).intValue();
+        int counter = 1 + counterMap.get(result);
         counterMap.put(result,counter);
         updatePercentage();
     }
@@ -67,8 +68,8 @@ public class RewardsDeciderService {
     private void updatePercentage() {
         totalCallCount = counterMap.values().stream().mapToInt(Integer::intValue).sum();
         processorMap.entrySet().forEach(p -> {
-            int processorCount = counterMap.get(p.getKey()).intValue();
-            p.setValue(Double.valueOf(calculatePercentage(processorCount,totalCallCount)));
+            int processorCount = counterMap.get(p.getKey());
+            p.setValue(calculatePercentage(processorCount, totalCallCount));
         });
         resetCounterMap(totalCallCount);
     }
@@ -97,14 +98,14 @@ public class RewardsDeciderService {
         }else {
             Map<String,Double> processors;
             processors = processorMap.entrySet().stream()
-                    .filter(processor -> processor.getKey()!= minEntry.getKey())
+                    .filter(processor -> !Objects.equals(processor.getKey(), minEntry.getKey()))
                     .collect(Collectors.toMap(Map.Entry::getKey,Map.Entry::getValue));
             Map.Entry<String,Double> newEntry = Collections.min(processors.entrySet(),Map.Entry.comparingByValue());
             return newEntry.getKey();
         }
     }
 
-    private void intializeConfigMap() {
+    private void initializeConfigMap() {
         configuredProcessorMap.put(AMOUNT,Double.parseDouble(amountPercentage));
         configuredProcessorMap.put(BTR_LUCK,Double.parseDouble(btrLuckPercentage));
     }

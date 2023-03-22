@@ -63,4 +63,12 @@ public class GlobalExceptionHandler {
                         .build());
 
     }
+
+
+    /*
+    * 5th day he wil receive 20 chips
+    * 10th day he wil receive 40 chips
+    * 15th day he wil receive 80 chips
+    * after 15 - 50 days he wil receive 80 chips
+    * */
 }

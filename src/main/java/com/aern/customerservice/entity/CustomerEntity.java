@@ -42,4 +42,6 @@ public class CustomerEntity extends BaseAuditEntity implements Serializable {
     private Gender gender;
     @Column(name = "OTP" , length = 4)
     private String otp;
+    @Column(name = "referral_id" , unique = true)
+    private String referralId;
 }

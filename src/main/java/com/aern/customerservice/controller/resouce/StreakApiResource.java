@@ -19,7 +19,7 @@ public class StreakApiResource implements StreakApi {
     @Override
     public ResponseEntity<StreakDetail> addStreak(StreakDetail streakDetail) {
         StreakDetail streakDetail1 =
-                streakService.addStreakPoints(streakDetail.getPhoneNumber(),streakDetail.getPoints());
+                streakService.addStreakPoints(streakDetail.getPhoneNumber());
         return ResponseEntity.status(HttpStatus.OK)
                 .body(streakDetail1);
     }

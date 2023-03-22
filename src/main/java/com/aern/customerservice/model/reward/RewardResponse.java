@@ -17,5 +17,6 @@ public class RewardResponse {
 
     private String enryptedReward;
     private String scratchCardNo;
+    private String status;
 
 }

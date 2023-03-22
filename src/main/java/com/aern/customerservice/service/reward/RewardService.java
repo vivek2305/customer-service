@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -58,7 +59,7 @@ public class RewardService {
             throw new InvalidDataException("Scratch card:"+"%s"+"is redeemed",
                     redeemDetails.getScratchCardNumber());
         }
-        else {
+        else if (Objects.nonNull(redeemDetails.getUpiId())){
             rewardRepository.save(
                     RewardEntity.builder()
                             .phoneNumber(redeemDetails.getPhoneNumber())
@@ -67,8 +68,10 @@ public class RewardService {
                             .upiId(redeemDetails.getUpiId())
                             .build()
             );
+            scratchCardEntity.setStatus("REDEEM_REQUESTED");
+        } else if (Objects.isNull(redeemDetails.getUpiId())) {
+            scratchCardEntity.setStatus("REDEEMED");
         }
-        scratchCardEntity.setStatus("REQUESTED_REDEEM");
         scratchCardRepository.save(scratchCardEntity);
     }
     public List<RewardResponse> fetchAllRewards(String phoneNumber) {
@@ -78,6 +81,7 @@ public class RewardService {
             RewardResponse rewardResponse = new RewardResponse();
             rewardResponse.setEnryptedReward(p.getEncryptedCardValue());
             rewardResponse.setScratchCardNo(p.getScratchCardNum());
+            rewardResponse.setStatus(p.getStatus());
             rewardResponses.add(rewardResponse);
         });
         return rewardResponses;
