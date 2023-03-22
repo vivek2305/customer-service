@@ -1,4 +1,4 @@
-package com.aern.customerservice.service;
+package com.aern.customerservice.service.expense;
 
 import com.aern.customerservice.entity.MerchantEntity;
 import com.aern.customerservice.model.expenses.MerchantRequest;

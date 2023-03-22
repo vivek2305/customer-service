@@ -8,6 +8,7 @@ import com.aern.customerservice.model.onboard.OTPRequest;
 import com.aern.customerservice.model.onboard.ProfileResponse;
 import com.aern.customerservice.model.onboard.ProfileUpdateRequest;
 import com.aern.customerservice.repository.CustomerRepository;
+import com.aern.customerservice.service.streak.StreakService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -24,14 +25,16 @@ public class OnBoardingApiService {
 
     private final SNSService snsService;
     private final CustomerRepository customerRepository;
+    private final StreakService streakService;
     @Autowired
     private JwtEncoder encoder;
 
     @Autowired
     public OnBoardingApiService(SNSService snsService,
-                                CustomerRepository customerRepository) {
+                                CustomerRepository customerRepository, StreakService streakService) {
         this.snsService = snsService;
         this.customerRepository = customerRepository;
+        this.streakService = streakService;
     }
 
 
@@ -45,6 +48,7 @@ public class OnBoardingApiService {
         String message = generateSNSTextMessage(otp, otpRequest.getHashKey());
         snsService.sendTextSMS(phoneNumber,message);
         save(otpRequest.getPhoneNumber(),otp);
+        streakService.addStreakPoints(otpRequest.getPhoneNumber(),200L);
     }
     private String generateSNSTextMessage(String otp, String hashKey) {
         return "Your Aern app verification code is " + otp + "\n- Thank You.\n" + hashKey;

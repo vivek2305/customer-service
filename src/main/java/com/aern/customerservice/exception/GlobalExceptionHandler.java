@@ -49,4 +49,18 @@ public class GlobalExceptionHandler {
                         .build());
 
     }
+
+    @ExceptionHandler(InvalidDataException.class)
+    public ResponseEntity<ErrorModel> invalidDataException(InvalidDataException ex){
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ErrorModel.builder()
+                        .developerMessage(HttpStatus.BAD_REQUEST.getReasonPhrase())
+                        .userMessage(ex.getMessage())
+                        .errorCode(HttpStatus.BAD_REQUEST.value())
+                        .moreInfo(API_INFO_END_POINT)
+                        .build());
+
+    }
 }

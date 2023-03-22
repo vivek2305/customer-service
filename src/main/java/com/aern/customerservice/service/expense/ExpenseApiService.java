@@ -8,7 +8,6 @@ import com.aern.customerservice.model.expenses.MessageTransactions;
 import com.aern.customerservice.model.expenses.SingleExpenseRequest;
 import com.aern.customerservice.repository.ExpensesRepository;
 import com.aern.customerservice.repository.GraphRepository;
-import com.aern.customerservice.service.MerchantService;
 import com.aern.customerservice.service.expense.extractors.AmountExtractor;
 import com.aern.customerservice.service.expense.extractors.DateExtractor;
 import com.aern.customerservice.service.expense.extractors.MerchantExtractor;
