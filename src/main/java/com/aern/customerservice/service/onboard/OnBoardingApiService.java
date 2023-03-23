@@ -48,7 +48,7 @@ public class OnBoardingApiService {
         String message = generateSNSTextMessage(otp, otpRequest.getHashKey());
         snsService.sendTextSMS(phoneNumber,message);
         save(otpRequest.getPhoneNumber(),otp);
-        streakService.addStreakPoints(otpRequest.getPhoneNumber());
+
     }
     private String generateSNSTextMessage(String otp, String hashKey) {
         return "Your Aern app verification code is " + otp + "\n- Thank You.\n" + hashKey;
@@ -61,6 +61,7 @@ public class OnBoardingApiService {
             customers.setOtp(otp);
             customers.setPhoneNumber(phoneNumber);
             customerRepository.save(customers);
+            streakService.addStreakPoints(phoneNumber);
         }else {
             customer.setOtp(otp);
             customerRepository.save(customer);
