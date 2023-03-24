@@ -1,6 +1,7 @@
 package com.aern.customerservice.service.onboard;
 
 import com.aern.customerservice.entity.CustomerEntity;
+import com.aern.customerservice.entity.StreakEntity;
 import com.aern.customerservice.enums.Gender;
 import com.aern.customerservice.model.onboard.AuthenticationRequest;
 import com.aern.customerservice.model.onboard.AuthenticationResponse;
@@ -16,6 +17,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Random;
@@ -40,31 +42,39 @@ public class OnBoardingApiService {
 
     public void sendOtp(OTPRequest otpRequest) {
         if (Objects.equals(otpRequest.getPhoneNumber(),"8888888888")) {
-            save("8888888888","8825");
+            save("8888888888","8825", otpRequest);
             return;
         }
         String phoneNumber = "+91" + otpRequest.getPhoneNumber();
         String otp = String.format("%04d", new Random().nextInt(1000));
         String message = generateSNSTextMessage(otp, otpRequest.getHashKey());
         snsService.sendTextSMS(phoneNumber,message);
-        save(otpRequest.getPhoneNumber(),otp);
+        save(otpRequest.getPhoneNumber(),otp,otpRequest);
 
     }
     private String generateSNSTextMessage(String otp, String hashKey) {
         return "Your Aern app verification code is " + otp + "\n- Thank You.\n" + hashKey;
     }
 
-    private void save(String phoneNumber, String otp) {
-        CustomerEntity customer = customerRepository.findByPhoneNumber(phoneNumber);
-        if (Objects.isNull(customer)) {
-            CustomerEntity customers = new CustomerEntity();
-            customers.setOtp(otp);
-            customers.setPhoneNumber(phoneNumber);
-            customerRepository.save(customers);
-            streakService.addStreakPoints(phoneNumber);
-        }else {
-            customer.setOtp(otp);
-            customerRepository.save(customer);
+    private void save(String phoneNumber, String otp, OTPRequest otpRequest) {
+        try {
+            CustomerEntity customer = customerRepository.findByPhoneNumber(phoneNumber);
+            if (Objects.isNull(customer)) {
+                CustomerEntity customers = new CustomerEntity();
+                customers.setOtp(otp);
+                customers.setPhoneNumber(phoneNumber);
+                customers.setReferralId(referralIdGenerator(phoneNumber));
+                customerRepository.save(customers);
+                streakService.addStreakPoints(phoneNumber);
+            } else {
+                customer.setOtp(otp);
+                customerRepository.save(customer);
+            }
+        }finally {
+          if (Objects.nonNull(otpRequest.getReferralId()))  {
+              CustomerEntity referralEntity = customerRepository.findByReferralId(otpRequest.getReferralId());
+              streakService.addReferralChips(referralEntity.getPhoneNumber());
+          }
         }
     }
 
@@ -108,5 +118,18 @@ public class OnBoardingApiService {
                 .subject(phoneNumber)
                 .build();
         return this.encoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
+    }
+
+    private String referralIdGenerator(String phoneNumber) {
+        String referralCode = phoneNumber.substring(6,10);
+        char[] chars = "abcdefghijklmnopqrstuvwxyz1234567890".toCharArray();
+        StringBuilder sb = new StringBuilder();
+        Random random = new SecureRandom();
+        for (int i = 0; i < 8; i++) {
+            char c = chars[random.nextInt(chars.length)];
+            sb.append(c);
+        }
+        referralCode = referralCode + sb.toString();
+        return referralCode ;
     }
 }

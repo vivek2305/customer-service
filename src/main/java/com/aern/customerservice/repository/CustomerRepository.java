@@ -9,4 +9,6 @@ public interface CustomerRepository extends JpaRepository<CustomerEntity,Long> {
     CustomerEntity findByPhoneNumber(String phoneNumber);
 
     CustomerEntity findByPhoneNumberAndOtp(String phoneNumber, String otpNumber);
+
+    CustomerEntity findByReferralId(String referralId);
 }

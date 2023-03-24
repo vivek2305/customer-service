@@ -12,6 +12,7 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -30,4 +31,6 @@ public class StreakEntity {
     private Long points;
     @Column(name = "phone_number")
     private String phoneNumber;
+    @Column(name = "last_updated_date")
+    private LocalDate lastUpdatedDate;
 }

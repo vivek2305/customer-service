@@ -7,12 +7,17 @@ import com.aern.customerservice.service.reward.RewardService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+
 @Service
 public class StreakService {
-
     private final StreakRepository streakRepository;
     private final RewardService rewardService;
 
+    private static final Long TWENTY = 20L;
+    private static final Long FORTY = 40L;
+    private static final Long FIFTY = 50L;
+    private static final Long EIGHTY = 80L;
     public StreakService(StreakRepository streakRepository, RewardService rewardService) {
         this.streakRepository = streakRepository;
         this.rewardService = rewardService;
@@ -29,32 +34,34 @@ public class StreakService {
             StreakDetail streakDetail = new StreakDetail();
             BeanUtils.copyProperties(streakEntity1,streakDetail);
             return streakDetail;
-        }else  {
-            streakEntity.setStreakDays(1+streakEntity.getStreakDays());
-            if (streakEntity.getStreakDays() > 0 && streakEntity.getStreakDays() <= 5) {
-                streakEntity.setPoints(streakEntity.getPoints() + 20);
-            } else if (streakEntity.getStreakDays() > 5 && streakEntity.getStreakDays() <= 10) {
-                streakEntity.setPoints(streakEntity.getPoints() + 40);
-            } else if (streakEntity.getStreakDays() > 10 && streakEntity.getStreakDays() <=15) {
-                streakEntity.setPoints(streakEntity.getPoints() + 80);
-            } else if (streakEntity.getStreakDays() > 15 && streakEntity.getStreakDays() <= 50) {
-                streakEntity.setPoints(streakEntity.getPoints() + 80);
+        }else {
+            if (streakRepository.existsByLastUpdatedDate(LocalDate.now())) {
+                return StreakDetail.builder().build();
             } else {
-                streakEntity.setPoints(streakEntity.getPoints() + 50);
+                streakEntity.setStreakDays(1 + streakEntity.getStreakDays());
+                streakEntity.setLastUpdatedDate(LocalDate.now());
+                if (streakEntity.getStreakDays() >= 0 && streakEntity.getStreakDays() <= 5) {
+                    streakEntity.setPoints( TWENTY + streakEntity.getPoints());
+                } else if (streakEntity.getStreakDays() > 5 && streakEntity.getStreakDays() <= 10) {
+                    streakEntity.setPoints(FORTY + streakEntity.getPoints());
+                } else if (streakEntity.getStreakDays() > 10 && streakEntity.getStreakDays() <= 50) {
+                    streakEntity.setPoints(EIGHTY + streakEntity.getPoints());
+                } else {
+                    streakEntity.setPoints(FIFTY + streakEntity.getPoints());
+                }
             }
             streakRepository.save(streakEntity);
+            if (streakEntity.getStreakDays() == 5 || streakEntity.getStreakDays() == 10
+                    || streakEntity.getStreakDays() == 15 || streakEntity.getStreakDays() == 20
+                    || streakEntity.getStreakDays() == 25 || streakEntity.getStreakDays() == 30
+                    || streakEntity.getStreakDays() == 35 || streakEntity.getStreakDays() == 40
+                    || streakEntity.getStreakDays() == 45 || streakEntity.getStreakDays() == 50) {
+                rewardService.getRewards(phoneNumber);
+            }
             StreakDetail streakDetail = new StreakDetail();
             BeanUtils.copyProperties(streakEntity,streakDetail);
-            if (streakEntity.getStreakDays() == 5 || streakDetail.getStreakDays() == 10 ||
-                    streakDetail.getStreakDays() == 15 || streakDetail.getStreakDays() == 20 ||
-                    streakDetail.getStreakDays() == 30 || streakDetail.getStreakDays() == 35 ||
-                    streakDetail.getStreakDays() == 40 || streakDetail.getStreakDays() == 45 ||
-                    streakDetail.getStreakDays() ==50) {
-                rewardService.getRewards(streakEntity.getPhoneNumber());
-            }
             return streakDetail;
         }
-
     }
     public StreakDetail getStreakInfo(String phoneNumber) {
         StreakEntity streakEntityList = streakRepository.findByPhoneNumber(phoneNumber);
@@ -65,5 +72,11 @@ public class StreakService {
             BeanUtils.copyProperties(streakEntityList,streakDetail);
             return streakDetail;
         }
+    }
+
+    public void addReferralChips(String phoneNumber) {
+        StreakEntity streakEntity = streakRepository.findByPhoneNumber(phoneNumber);
+        streakEntity.setPoints(streakEntity.getPoints() + 100L);
+        streakRepository.save(streakEntity);
     }
 }
