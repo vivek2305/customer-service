@@ -36,7 +36,9 @@ public class StreakService {
             return streakDetail;
         }else {
             if (streakRepository.existsByLastUpdatedDate(LocalDate.now())) {
-                return StreakDetail.builder().build();
+                StreakEntity streakEntity1 = streakRepository.findByPhoneNumber(phoneNumber);
+                return StreakDetail.builder().points(streakEntity1.getPoints())
+                        .streakDays(streakEntity1.getStreakDays()).phoneNumber(phoneNumber).build();
             } else {
                 streakEntity.setStreakDays(1 + streakEntity.getStreakDays());
                 streakEntity.setLastUpdatedDate(LocalDate.now());
@@ -76,7 +78,14 @@ public class StreakService {
 
     public void addReferralChips(String phoneNumber) {
         StreakEntity streakEntity = streakRepository.findByPhoneNumber(phoneNumber);
-        streakEntity.setPoints(streakEntity.getPoints() + 100L);
-        streakRepository.save(streakEntity);
+        if (streakEntity == null) {
+            StreakEntity streakEntity1 = new StreakEntity();
+            streakEntity1.setPoints(100L);
+            streakEntity1.setPhoneNumber(phoneNumber);
+            streakRepository.save(streakEntity1);
+        }else {
+            streakEntity.setPoints(streakEntity.getPoints() + 100L);
+            streakRepository.save(streakEntity);
+        }
     }
 }

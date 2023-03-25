@@ -21,4 +21,7 @@ public class ProfileResponse {
     private String dateOfBirth;
     private Gender gender;
     private String emailId;
+    private String referralId;
+    private String deviceId;
+
 }

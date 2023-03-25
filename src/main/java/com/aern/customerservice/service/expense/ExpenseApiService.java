@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -44,14 +45,24 @@ public class ExpenseApiService {
     private final ExpensesRepository expensesRepository;
     private final MerchantService merchantService;
     private final GraphRepository graphRepository;
+    private final TransactionalMessageFilters transactionalMessageFilters;
 
-    public ExpenseApiService(ExpensesRepository expensesRepository, MerchantService merchantService, GraphRepository graphRepository) {
+    @Value("${message.transaction.version.enabled}")
+    private Boolean isFlagEnabled;
+
+    public ExpenseApiService(ExpensesRepository expensesRepository, MerchantService merchantService,
+                             GraphRepository graphRepository, TransactionalMessageFilters transactionalMessageFilters) {
         this.expensesRepository = expensesRepository;
         this.merchantService = merchantService;
         this.graphRepository = graphRepository;
+        this.transactionalMessageFilters = transactionalMessageFilters;
     }
 
     public void extractMessageDetails(ExpenseRequest expenseRequest) {
+        if (isFlagEnabled) {
+            transactionalMessageFilters.filterMesssages(expenseRequest);
+            return;
+        }
         List<ExpenseTransactionEntity> entityList = new ArrayList<>();
         LOGGER.info("BEFORE applying filters totalCount :{}", expenseRequest.getTransactions().size());
         List<Messages> tT = expenseRequest.getTransactions().stream()

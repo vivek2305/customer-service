@@ -18,5 +18,4 @@ public class OTPRequest {
     private String phoneNumber;
     @NotBlank(message = "hash key cannot be blank")
     private String hashKey;
-    private String referralId;
 }

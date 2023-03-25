@@ -25,4 +25,7 @@ public class ProfileUpdateRequest {
     private String emailId;
     @NotBlank(message = "gender cannot be blank")
     private String gender;
+    private String referralId;
+    private String deviceId;
+
 }

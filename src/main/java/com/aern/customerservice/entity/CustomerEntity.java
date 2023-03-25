@@ -44,4 +44,6 @@ public class CustomerEntity extends BaseAuditEntity implements Serializable {
     private String otp;
     @Column(name = "referral_id" , unique = true)
     private String referralId;
+    @Column(name = "device_id")
+    private String deviceId;
 }
