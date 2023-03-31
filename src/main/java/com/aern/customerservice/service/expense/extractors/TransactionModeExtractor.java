@@ -4,32 +4,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class TransactionModeExtractor {
-
-    private static final String transactionModeRegex = "\\b(cr|dr|credited|debited|transfer|payment|deposit|withdrawal" +
-            "|sent|spent)\\b";
+    private static final String debitModeRegex = "\\b(dr|debited|payment|withdrawal|spent|sent|withdrawn|paid|w/d" +
+            "|debit|debited for|not you|dispute|block|paying|card transaction)\\b";
+    private static final String creditModeRegex = "\\b(cr|credited|credited to|deposit|received|refund|reversal)";
 
     public static String transactionMode(String message) {
-        String transactionMode = "null";
-        Pattern pattern = Pattern.compile(transactionModeRegex, Pattern.CASE_INSENSITIVE);
-        Matcher matcher = pattern.matcher(message);
-        if (matcher.find()) {
-            transactionMode = matcher.group(1);
-        }
-        transactionMode = transactionMode.toLowerCase();
-        return transactionModes(transactionMode);
-    }
-
-    public static String transactionModes(String transactionMode) {
-        if (transactionMode.equals("credited") || transactionMode.equals("deposit")
-                || transactionMode.equals("cr") || transactionMode.equals("received")) {
-            return "CREDIT";
-        } else if (transactionMode.equals("dr") || transactionMode.equals("debited")
-                || transactionMode.equals("payment") || transactionMode.equals("withdrawl")
-                || transactionMode.equals("spent") || transactionMode.equals("sent")) {
+        Matcher debitPattern = Pattern.compile(debitModeRegex,Pattern.CASE_INSENSITIVE).matcher(message);
+        Matcher creditPattern = Pattern.compile(creditModeRegex,Pattern.CASE_INSENSITIVE).matcher(message);
+        if (debitPattern.find()) {
             return "DEBIT";
+        } else if (creditPattern.find()) {
+            return "CREDIT";
         }
-        else {
-            return "OTHERS";
-        }
+        return "OTHERS";
     }
 }

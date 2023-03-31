@@ -22,4 +22,9 @@ public class GraphMessageData {
     private Double amount;
     private String year;
     private String time;
+    private String category;
+    private String icon;
+    private Double maxAmount;
+    private Double minAmount;
+    private Double avgAmount;
 }

@@ -1,11 +1,11 @@
 package com.aern.customerservice.repository;
 
 import com.aern.customerservice.model.graph.QueryResult;
+import com.aern.customerservice.model.graph.TransactionStats;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -94,5 +94,23 @@ public class GraphRepository {
     public Double queryByTransType(String transactionType, String phoneNumber) {
             String sql = "SELECT SUM(amount) AS totalAmount FROM exp_txn WHERE trans_type = ? AND phone_number = ?";
             return jdbcTemplate.queryForObject(sql, Double.class,transactionType, phoneNumber);
+    }
+
+    public List<Map<String, Object>> queryByCategory(String phoneNumber, String transactionMode) {
+        String sql = "SELECT category as category , SUM(amount) as totalAmount , icon_link as icon from exp_txn WHERE trans_type =? " +
+                "AND phone_number =? GROUP By category";
+        return jdbcTemplate.queryForList(sql,transactionMode,phoneNumber);
+    }
+
+    public TransactionStats getExpTxnStats(String phoneNumber,String transactionMode) {
+        String sql = "SELECT MIN(amount) AS minAmount, MAX(amount) AS maxAmount, AVG(amount) AS avgAmount FROM exp_txn " +
+                "WHERE phone_number = ? AND trans_type= ?";
+        return jdbcTemplate.queryForObject(sql, new Object[]{phoneNumber,transactionMode}, (resultSet, i) -> {
+            TransactionStats expTxnDto = new TransactionStats();
+            expTxnDto.setMinAmount(resultSet.getDouble("minAmount"));
+            expTxnDto.setMaxAmount(resultSet.getDouble("maxAmount"));
+            expTxnDto.setAvgAmount(resultSet.getDouble("avgAmount"));
+            return expTxnDto;
+        });
     }
 }

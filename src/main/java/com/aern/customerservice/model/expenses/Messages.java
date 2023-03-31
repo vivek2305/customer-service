@@ -6,46 +6,53 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import javax.validation.constraints.NotBlank;
+import java.util.regex.Pattern;
+
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
 public class Messages {
+
+    public static final String transactionalRegex = "\\b(cr|credit|credited|dr|debit|debited|deposit|deposited|refund" +
+            "|reversal|Withdrawal|sent|spent|received|paid)\\b";
+
+    public static final String promotionalRegex = "\\b(offer|sale|discount|limited time|exclusive|loan|rera|hospital" +
+            "|plan|rewards|points|lifetime|due|hurry|running|head|payable|energy|power|order|interest" +
+            "|activating|outstanding|register|reserved|code|otp|cashback|service|business|lifestyle|win|society|plots" +
+            "|prize|match|airport|property|investment|equipped|requesting|invest|migrated|network|awb|edition|admission" +
+            "|xstream|fiber|invoice|generated|registration|instructions|homes|bhk|treat|locker|bookings|open|bonus" +
+            "|required|wallet|congratulation|profit|term|secure|sodexo|netmeds|low|free|congratulations|insurance" +
+            "|presidental|awaited|celebration|industries|coding|billion|super|credit|x-mas|1mgcash|class|smartwatch" +
+            "|future|factory|styles|fresh|sip|lenskart|luck|medicals|gift|floor|schemes|servicing|neucoins|missed" +
+            "|anytime|subscription|disabling|fun|deals|revised|rejected|pizza|baggage|voucher|airtel|pizzas|legal" +
+            "|play|online|black|suprises|more|restore|begin|enquiry|click|search|protect|pay|product" +
+            "|upto|summary|data|delivered|left|pack|week|month|year|subscribe|request|cdsl|nsdl|save|experience" +
+            "|one time password|charged|passenger|check|pre-approved|autopay|duration|every|special|finance" +
+            "|deal|private|public|help|questions|application|result|mb|personalise|tomorrow|trade|hi|create|track" +
+            "|limited|period|flying|access|services|best|things|see|complete|record|ride|test|kyc|store" +
+            "|arriving|shipment|profile|short|minute|document|guest|big|location|better|stay" +
+            "|mon|feeback|pin|digit|fashion|heat|#|excludes|club|pending|opportunity|name|start|work|fares" +
+            "|confirmed|gentle|genuine|flight|limit|good|bad|tired|manager|want|understand|joining|won|career|large" +
+            "|city|cities|tnc|terms|conditions|travel|released|buy|now|later|t&c|know|pickup|unwanted" +
+            "|health|activate|automatic|hear|movie|wishlist|student|email|spare|customer|friend|password|change" +
+            "|upgrade|renew|avail|only|website|enjoy|valid|doorstep|tap|usd|expiry|expire|need|love|recharge|jio" +
+            "|data alert!|forbes|villa|drive|mpin|highspeed|stop|stock|not issued|international|reactivation|scheduled" +
+            "|freshcash|cutlet|portal|facilitates|blocked|reactivate|delivery|selected|company|school|captain" +
+            "|taxpayer)\\b";
     private String address;
     public String body;
     private Long date;
 
-    public boolean filterTxn() {
-        return (body.contains("offer") || body.contains("sale") || body.contains("discount")
-                || body.contains("limited time") || body.contains("exclusive") || body.contains("loan")
-                || body.contains("rewards") || body.contains("points") || body.contains("lifetime")
-                || body.contains("due") || body.contains("hurry") || body.contains("generated")
-                || body.contains("running") || body.contains("head") || body.contains("payable")
-                || body.contains("energy") || body.contains("power") || body.contains("order")
-                || body.contains("interest") || body.contains("activating") || body.contains("outstanding")
-                || body.contains("register") || body.contains("reserved") || body.contains("code")
-                || body.contains("otp") || body.contains("cashback") || body.contains("service")
-                || body.contains("details") || body.contains("instant") || body.contains("appointment")
-                || body.contains("business") || body.contains("lifestyle") || body.contains("win")
-                || body.contains("society") || body.contains("plots") || body.contains("prize") ||body.contains("match")
-                || body.contains("airport") || body.contains("property") || body.contains("investment")
-                || body.contains("equipped") || body.contains("requesting") || body.contains("invest")
-                || body.contains("migrated") || body.contains("network") || body.contains("awb")
-                || body.contains("edition") || body.contains("admission") || body.contains("xstream")
-                || body.contains("fiber") || body.contains("invoice") || body.contains("registration")
-                || body.contains("instructions") || body.contains("homes") || body.contains("bhk") || body.contains("treat")
-                || body.contains("locker") || body.contains("bookings") || body.contains("open") || body.contains("bonus")
-                || body.contains("required") || body.contains("wallet") || body.contains("congratulation")
-                || body.contains("profit") || body.contains("term") || body.contains("plan") || body.contains("secure")
-                || body.contains("sodexo") || body.contains("netmeds") || body.contains("low") || body.contains("free")
-                || body.contains("congratulations") || body.contains("insurance") || body.contains("presidential")
-                || body.contains("awaited") || body.contains("celebration") || body.contains("industries")
-                || body.contains("coding") || body.contains("billion") || body.contains("credit") || body.contains("x-mas")
-                || body.contains("1mgcash") || body.contains("class") || body.contains("smartwatch") || body.contains("future")
-                || body.contains("factory") || body.contains("styles") || body.contains("fresh") || body.contains("sip")
-                || body.contains("lenskart") || body.contains("luck") || body.contains("medicals") || body.contains("gift")
-                || body.contains("floor") || body.contains("schemes") || body.contains("servicing") || body.contains("neucoins")
-                || body.contains("missed") || body.contains("anytime") || body.contains("subscription"));
+    public boolean isPromotionalMessage() {
+        Pattern pattern = Pattern.compile(promotionalRegex, Pattern.CASE_INSENSITIVE);
+        return pattern.matcher(body).find();
+    }
+
+    public boolean isTransactionalMessage() {
+        Pattern pattern = Pattern.compile(transactionalRegex,Pattern.CASE_INSENSITIVE);
+        return pattern.matcher(body).find();
     }
 }

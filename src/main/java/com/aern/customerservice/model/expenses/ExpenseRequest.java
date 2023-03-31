@@ -6,6 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 @Getter
@@ -15,7 +18,9 @@ import java.util.List;
 @NoArgsConstructor
 public class ExpenseRequest {
 
+    @NotBlank(message = "phone number cannot be blank")
     private String phoneNumber;
+
     private List<Messages> transactions;
 
 }

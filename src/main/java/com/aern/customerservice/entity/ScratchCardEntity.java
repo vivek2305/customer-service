@@ -35,4 +35,6 @@ public class ScratchCardEntity {
     private String status;
     @Column(name = "encypted_Card_value")
     private String encryptedCardValue;
+    @Column(name = "reward_type")
+    private String rewardType;
 }

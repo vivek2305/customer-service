@@ -25,12 +25,20 @@ public class GraphApiResource implements GraphApi {
     @Override
     public ResponseEntity<List<GraphMessageData>> getGraphDetails(String phoneNumber, Boolean byMonths,
                                                                   Boolean byYears, Boolean byDays, Boolean by60Days,
-                                                                  String transactionMode, String date) {
+                                                                  String transactionMode, String date,
+                                                                  Boolean byCategory) {
         LOGGER.info("Fetching graph details using phoneNumber :{} , byMonths :{} , byYears :{} ,byDays :{} " +
                 ",by60Days :{} , transactionMode :{} , date :{}", phoneNumber,byMonths,byYears,byDays,by60Days,
                 transactionMode,date);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(graphApiService.getGraphDetails(phoneNumber,byMonths,byYears,byDays,by60Days
-                        ,transactionMode,date));
+                        ,transactionMode,date,byCategory));
+    }
+
+    @Override
+    public ResponseEntity<GraphMessageData> getAmountInformation(String phoneNumber , String transactionMode) {
+        LOGGER.info("Fetching min amount & max Amount for :{} , transactionMode :{}",phoneNumber,transactionMode);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(graphApiService.getTransactionStats(phoneNumber,transactionMode));
     }
 }

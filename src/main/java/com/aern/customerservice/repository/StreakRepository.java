@@ -9,4 +9,6 @@ public interface StreakRepository extends JpaRepository<StreakEntity , Long> {
      boolean existsByLastUpdatedDate(LocalDate now);
 
     StreakEntity findByPhoneNumber(String phoneNumber);
+
+    boolean existsByLastUpdatedDateAndPhoneNumber(LocalDate now, String phoneNumber);
 }

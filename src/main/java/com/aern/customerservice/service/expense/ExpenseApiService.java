@@ -71,11 +71,11 @@ public class ExpenseApiService {
                         .date(messages.getDate())
                         .address(messages.getAddress()).build()).collect(Collectors.toList());
         tT = tT.stream()
-                .filter(t -> !t.filterTxn()).collect(Collectors.toList());
+                .filter(t -> !t.isPromotionalMessage()).collect(Collectors.toList());
         LOGGER.info("AFTER applying filters totalCount:{}", tT.size());
         for (Messages m : tT) {
             try {
-                String merchant = MerchantExtractor.getMerchant(m.getBody());
+                String merchant = MerchantExtractor.findMerchant(m.getBody());
                 ExpenseTransactionEntity expenseTransaction = new ExpenseTransactionEntity();
                 expenseTransaction.setExpenseRefNo(UUID.randomUUID().toString());
                 expenseTransaction.setPhoneNumber(expenseRequest.getPhoneNumber());
@@ -167,6 +167,7 @@ public class ExpenseApiService {
             transactionEntityPage = expensesRepository.findByPhoneNumberAndTransactionDate(phoneNumber, fromLocalDate,
                     pageable);
             transactionEntityPage.getContent()
+                    .stream().filter(t ->t.getAmount() > 0)
                     .forEach(t -> {
                         MessageTransaction transaction = new MessageTransaction();
                         BeanUtils.copyProperties(t, transaction);
@@ -179,6 +180,7 @@ public class ExpenseApiService {
                     fromLocalDate,toLocalDate,pageable);
             if (StringUtils.hasText(transactionMode)) {
                 transactionEntityPage.getContent()
+                        .stream().filter(t ->t.getAmount() > 0)
                         .forEach(t -> {
                             MessageTransaction transaction = new MessageTransaction();
                             BeanUtils.copyProperties(t, transaction);
@@ -191,6 +193,7 @@ public class ExpenseApiService {
                         .totalElements(Long.valueOf(messageTransactionList.size())).build();
             } else {
                 transactionEntityPage.getContent()
+                        .stream().filter(t ->t.getAmount() > 0)
                         .forEach(t -> {
                             MessageTransaction transaction = new MessageTransaction();
                             BeanUtils.copyProperties(t, transaction);
@@ -260,11 +263,11 @@ public class ExpenseApiService {
                 .address(expenseRequest.getTransaction().getAddress())
                 .body(expenseRequest.getTransaction().getBody().toLowerCase()).build());
         tT = tT.stream()
-                .filter(t -> !t.filterTxn()).collect(Collectors.toList());
+                .filter(t -> t.isPromotionalMessage()).collect(Collectors.toList());
         List<ExpenseTransactionEntity> entityList = new ArrayList<>();
         for (Messages m : tT) {
             try {
-                String merchant = MerchantExtractor.getMerchant(m.getBody());
+                String merchant = MerchantExtractor.findMerchant(m.getBody());
                 ExpenseTransactionEntity expenseTransaction = new ExpenseTransactionEntity();
                 expenseTransaction.setExpenseRefNo(UUID.randomUUID().toString());
                 expenseTransaction.setPhoneNumber(expenseRequest.getPhoneNumber());

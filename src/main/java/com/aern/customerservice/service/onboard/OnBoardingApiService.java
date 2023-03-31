@@ -1,7 +1,6 @@
 package com.aern.customerservice.service.onboard;
 
 import com.aern.customerservice.entity.CustomerEntity;
-import com.aern.customerservice.entity.StreakEntity;
 import com.aern.customerservice.enums.Gender;
 import com.aern.customerservice.exception.InvalidDataException;
 import com.aern.customerservice.model.onboard.AuthenticationRequest;
@@ -10,7 +9,9 @@ import com.aern.customerservice.model.onboard.OTPRequest;
 import com.aern.customerservice.model.onboard.ProfileResponse;
 import com.aern.customerservice.model.onboard.ProfileUpdateRequest;
 import com.aern.customerservice.repository.CustomerRepository;
-import com.aern.customerservice.service.streak.StreakService;
+import com.aern.customerservice.service.cumulative.CustomerRewardStreakService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -21,24 +22,27 @@ import org.springframework.util.StringUtils;
 
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Random;
 
 @Service
 public class OnBoardingApiService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(OnBoardingApiService.class);
     private final SNSService snsService;
     private final CustomerRepository customerRepository;
-    private final StreakService streakService;
+    private final CustomerRewardStreakService customerRewardStreakService;
     @Autowired
     private JwtEncoder encoder;
 
     @Autowired
     public OnBoardingApiService(SNSService snsService,
-                                CustomerRepository customerRepository, StreakService streakService) {
+                                CustomerRepository customerRepository,
+                                CustomerRewardStreakService customerRewardStreakService) {
         this.snsService = snsService;
         this.customerRepository = customerRepository;
-        this.streakService = streakService;
+        this.customerRewardStreakService = customerRewardStreakService;
     }
 
 
@@ -67,7 +71,7 @@ public class OnBoardingApiService {
             customers.setPhoneNumber(phoneNumber);
             customers.setReferralId(referralIdGenerator(phoneNumber));
             customerRepository.save(customers);
-            streakService.addStreakPoints(phoneNumber);
+            customerRewardStreakService.addRewardPoints(phoneNumber,"200");
         } else {
             customer.setOtp(otp);
             customerRepository.save(customer);
@@ -75,9 +79,10 @@ public class OnBoardingApiService {
     }
 
     public ProfileResponse updateProfile(String phoneNumber, ProfileUpdateRequest profileUpdateRequest) {
+
         CustomerEntity customer = customerRepository.findByPhoneNumber(phoneNumber);
         if (customer == null) {
-            throw new InvalidDataException("customer does not exists:",phoneNumber);
+            throw new InvalidDataException(String.format("customer does not exists with :%s",phoneNumber));
         }
         if (Objects.isNull(customer.getReferralId())) {
             customer.setReferralId(referralIdGenerator(phoneNumber));
@@ -89,11 +94,22 @@ public class OnBoardingApiService {
         customer.setDeviceId(profileUpdateRequest.getDeviceId());
         if (Objects.nonNull(profileUpdateRequest.getReferralId())
                 && StringUtils.hasText(profileUpdateRequest.getReferralId())) {
+            LOGGER.info(String.format(" user registered by referral ID : %s ",profileUpdateRequest.getReferralId()));
+
             CustomerEntity referralEntity = customerRepository.findByReferralId(profileUpdateRequest.getReferralId());
-            if (referralEntity != null) {
-                streakService.addReferralChips(referralEntity.getPhoneNumber());
+
+            if (referralEntity.getReferralId().equals(profileUpdateRequest.getReferralId())) {
+                throw new InvalidDataException(
+                        String.format("cannot use your referralId : %s", profileUpdateRequest.getReferralId()));
+            } else if (referralEntity != null) {
+                LOGGER.info(String.format("adding referral points for %s at %s", phoneNumber, LocalDate.now()));
+                customerRewardStreakService.addRewardPoints(referralEntity.getPhoneNumber(),"100");
+            } else if (referralEntity.getReferralId().equals(profileUpdateRequest.getReferralId())) {
+                throw new InvalidDataException(
+                        String.format("cannot use your referralId : %s", profileUpdateRequest.getReferralId()));
             } else {
-                throw new InvalidDataException("Invalid referralId provided:", profileUpdateRequest.getReferralId());
+                throw new InvalidDataException(
+                        String.format("Invalid referralId provided: %s", profileUpdateRequest.getReferralId()));
             }
 
         }

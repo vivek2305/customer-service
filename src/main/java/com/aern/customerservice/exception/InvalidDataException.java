@@ -12,8 +12,7 @@ public class InvalidDataException extends RuntimeException{
      * @param message the detail message. The detail message is saved for
      *                later retrieval by the {@link #getMessage()} method.
      */
-    public InvalidDataException(String message, String message1) {
+    public InvalidDataException(String message) {
         super(message);
-        this.message = message1;
     }
 }

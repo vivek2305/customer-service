@@ -35,5 +35,10 @@ public interface GraphApi {
                                                            @RequestParam(required = false) Boolean byDays,
                                                            @RequestParam(required = false) Boolean by60Days,
                                                            @RequestParam(required = false) String transactionMode,
-                                                           @RequestParam(required = false) String date);
+                                                           @RequestParam(required = false) String date,
+                                                           @RequestParam(required = false) Boolean byCategory);
+
+    @GetMapping(path = "/{phoneNumber}/{transactionMode}/stats")
+    ResponseEntity<GraphMessageData> getAmountInformation(@PathVariable String phoneNumber,
+                                                          @PathVariable String transactionMode);
 }

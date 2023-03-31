@@ -26,6 +26,7 @@ public class OnBoardingApiResource implements OnBoardingApi {
 
     @Override
     public ResponseEntity<ProfileResponse> updateProfile(String phoneNumber, ProfileUpdateRequest updateRequest) {
+        LOGGER.info("Update profile referralId : {} , phoneNumber : {}", updateRequest.getReferralId(),phoneNumber);
         ProfileResponse response = onBoardingApiService.updateProfile(phoneNumber,updateRequest);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

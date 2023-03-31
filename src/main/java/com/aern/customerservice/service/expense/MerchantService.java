@@ -46,10 +46,16 @@ public class MerchantService {
 
     public String getMerchant(String value) {
         LOGGER.info("value received:{}",value);
-        return map.get(value) == null ? "OTHERS" : map.get(value).getMerchantName();
+        String merchant = map.get(value) == null ? value : map.get(value).getMerchantName();
+        if (merchant.equals("upi")) {
+            merchant = "UPI";
+        } else if (merchant.contains("card")) {
+            merchant = "CARD";
+        }
+        return merchant;
     }
 
     public String getCategory(String value) {
-        return map.get(value) == null ? "OTHERS" : map.get(value).getCategoryName();
+        return map.get(value) == null ? value : map.get(value).getCategoryName();
     }
 }

@@ -29,7 +29,7 @@ public class ExpenseApiResource implements ExpenseApi {
         expenseApiService.extractMessageDetails(expenseRequest);
         LOGGER.info("SENDING Response for request of transaction count :{} and phoneNumber :{}",
                 expenseRequest.getTransactions().size() , expenseRequest.getPhoneNumber());
-        return null;
+        return ResponseEntity.status(HttpStatus.OK).body("");
     }
 
     @Override
