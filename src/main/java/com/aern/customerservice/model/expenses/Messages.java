@@ -28,7 +28,7 @@ public class Messages {
             "|presidental|awaited|celebration|industries|coding|billion|super|credit|x-mas|1mgcash|class|smartwatch" +
             "|future|factory|styles|fresh|sip|lenskart|luck|medicals|gift|floor|schemes|servicing|neucoins|missed" +
             "|anytime|subscription|disabling|fun|deals|revised|rejected|pizza|baggage|voucher|airtel|pizzas|legal" +
-            "|play|online|black|suprises|more|restore|begin|enquiry|click|search|protect|pay|product" +
+            "|play|online|black|suprises|more|restore|begin|enquiry|click|search|protect|product" +
             "|upto|summary|data|delivered|left|pack|week|month|year|subscribe|request|cdsl|nsdl|save|experience" +
             "|one time password|charged|passenger|check|pre-approved|autopay|duration|every|special|finance" +
             "|deal|private|public|help|questions|application|result|mb|personalise|tomorrow|trade|hi|create|track" +
@@ -37,7 +37,7 @@ public class Messages {
             "|mon|feeback|pin|digit|fashion|heat|#|excludes|club|pending|opportunity|name|start|work|fares" +
             "|confirmed|gentle|genuine|flight|limit|good|bad|tired|manager|want|understand|joining|won|career|large" +
             "|city|cities|tnc|terms|conditions|travel|released|buy|now|later|t&c|know|pickup|unwanted" +
-            "|health|activate|automatic|hear|movie|wishlist|student|email|spare|customer|friend|password|change" +
+            "|health|activate|automatic|hear|movie|wishlist|student|email|spare|friend|password|change" +
             "|upgrade|renew|avail|only|website|enjoy|valid|doorstep|tap|usd|expiry|expire|need|love|recharge|jio" +
             "|data alert!|forbes|villa|drive|mpin|highspeed|stop|stock|not issued|international|reactivation|scheduled" +
             "|freshcash|cutlet|portal|facilitates|blocked|reactivate|delivery|selected|company|school|captain" +

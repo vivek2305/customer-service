@@ -56,6 +56,8 @@ public class MerchantService {
     }
 
     public String getCategory(String value) {
+        LOGGER.info("value received :{}", value);
+        String category = map.get(value) == null ? value : map.get(value).getCategoryName();
         return map.get(value) == null ? value : map.get(value).getCategoryName();
     }
 }

@@ -5,6 +5,7 @@ import com.aern.customerservice.model.expenses.ExpenseRequest;
 import com.aern.customerservice.model.expenses.Messages;
 import com.aern.customerservice.repository.ExpensesRepository;
 import com.aern.customerservice.service.expense.extractors.AmountExtractor;
+import com.aern.customerservice.service.expense.extractors.CategoryExtractor;
 import com.aern.customerservice.service.expense.extractors.DateExtractor;
 import com.aern.customerservice.service.expense.extractors.MerchantExtractor;
 import com.aern.customerservice.service.expense.extractors.PaymentModeExtractor;
@@ -64,7 +65,7 @@ public class TransactionalMessageFilters {
                 expenseTransaction.setTransactionTime(getTransactionTime(m.getDate()));
                 expenseTransaction.setTransactionType(TransactionModeExtractor.transactionMode(m.getBody()));
                 expenseTransaction.setTransactionDate(DateExtractor.localDate(m.getDate()));
-                expenseTransaction.setCategory(merchantService.getCategory(merchant));
+                expenseTransaction.setCategory(CategoryExtractor.findCategory(m.getBody()));
                 if (expenseTransaction.getCategory().contains("card")) {
                     expenseTransaction.setCategory("CARD");
                 }
