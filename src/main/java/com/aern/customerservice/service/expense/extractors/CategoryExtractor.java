@@ -14,12 +14,17 @@ public class CategoryExtractor {
 
     private static final String SHOPPING_REGEX ="\\b(amazonpay|amazonupi|amazon|ikea|flipkart|myntra|ajio|reliance)\\b";
 
-    private static final String WALLET_REGEX = "\\b(freecharge|bhim|phonepe|mobikwik|paytm)\\b";
+    private static final String WALLET_REGEX = "\\b(freecharge|bhim|phonepe|mobikwik|paytm|whatsapp pay|airtel money)\\b";
 
     public static final String CARD_PATTERN = "\\b(Axis.*CARD|HDFC.*CARD|Kotak.*CARD|Yes.*CARD|ICICI.*CARD|Amex.*CARD" +
             "|SBI.*CARD|Union.*CARD|Standard Chartered.*CARD|Citibank.*CARD|HSBC.*CARD|DBS.*CARD|RBL.*CARD|IDBI.*CARD" +
             "|Canara.*CARD|PNB.*CARD|Bank of India.*CARD|Bank of Baroda.*CARD|IndusInd.*CARD|Federal Bank.*CARD" +
             "|Slice.*CARD|One.*CARD|Jupiter.*CARD|citi)\\b";
+
+    public static final String CASH_PATTERN = "\\b(deposit|withdrawn|withdrawal|w/d|deposited)\\b";
+    public static final String TRANSFER_PATTERN = "\\b(netbanking|upi|cr|credited|deposit|received|refund|reversal" +
+            "|dr|debited|payment|spent|sent|paid)\\b";
+
     public static String findCategory(String message) {
 
        Matcher foodMatcher = Pattern.compile(FOOD_REGEX, Pattern.CASE_INSENSITIVE).matcher(message);
@@ -28,7 +33,8 @@ public class CategoryExtractor {
         Matcher shoppingMatcher = Pattern.compile(SHOPPING_REGEX, Pattern.CASE_INSENSITIVE).matcher(message);
         Matcher walletMatcher = Pattern.compile(WALLET_REGEX, Pattern.CASE_INSENSITIVE).matcher(message);
         Matcher cardMatcher = Pattern.compile(CARD_PATTERN, Pattern.CASE_INSENSITIVE).matcher(message);
-
+        Matcher cashMatcher = Pattern.compile(CASH_PATTERN,Pattern.CASE_INSENSITIVE).matcher(message);
+        Matcher transferMatcher = Pattern.compile(TRANSFER_PATTERN,Pattern.CASE_INSENSITIVE).matcher(message);
         if (foodMatcher.find()) {
             return "FOOD";
         } else if (groceryMatcher.find()) {
@@ -41,6 +47,10 @@ public class CategoryExtractor {
             return "WALLET";
         } else if (cardMatcher.find()) {
             return "CARD";
+        } else if (cashMatcher.find()) {
+            return "CASH";
+        } else if (transferMatcher.find()) {
+            return "TRANSFERS";
         }
         return "UNKNOWN";
     }

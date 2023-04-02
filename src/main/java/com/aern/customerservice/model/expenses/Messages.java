@@ -41,7 +41,7 @@ public class Messages {
             "|upgrade|renew|avail|only|website|enjoy|valid|doorstep|tap|usd|expiry|expire|need|love|recharge|jio" +
             "|data alert!|forbes|villa|drive|mpin|highspeed|stop|stock|not issued|international|reactivation|scheduled" +
             "|freshcash|cutlet|portal|facilitates|blocked|reactivate|delivery|selected|company|school|captain" +
-            "|taxpayer)\\b";
+            "|taxpayer|reminder)\\b";
     private String address;
     public String body;
     private Long date;
