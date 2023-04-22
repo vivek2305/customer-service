@@ -24,8 +24,6 @@ public class RewardsDeciderService {
 
     private static final String BTR_LUCK = "Better Luck Next Time";
     private static final String CASH = "cash";
-
-    private static final String COINS = "coins";
     private static final float FLOAT_HUNDRED = 100f;
 
     private int totalCallCount;
@@ -38,8 +36,6 @@ public class RewardsDeciderService {
     private String btrLuckPercentage;
     @Value("${rewards.transaction.cash.percentage}")
     private String cashPercentage;
-    @Value("${rewards.transaction.coins.percentage}")
-    private String coinsPercentage;
     @Autowired
     private AmountProviderService amountProviderService;
 
@@ -47,11 +43,11 @@ public class RewardsDeciderService {
     public RewardsDeciderService() {
         processorMap.put(CASH, 0.0);
         processorMap.put(BTR_LUCK, 0.0);
-        processorMap.put(COINS, 0.0);
+        //processorMap.put(COINS, 0.0);
 
         counterMap.put(CASH, 0);
         counterMap.put(BTR_LUCK, 0);
-        counterMap.put(COINS, 0);
+        //counterMap.put(COINS, 0);
     }
 
     public RewardResponse provideScratchCardDetails() {
@@ -69,7 +65,7 @@ public class RewardsDeciderService {
                         .rewardValue(amount)
                         .enryptedReward(Base64.getEncoder().encodeToString(amount.getBytes(StandardCharsets.UTF_8)))
                         .scratchCardNo(scratchCardNo).build();
-            } else if (reward.equals(COINS)) {
+            } /*else if (reward.equals(COINS)) {
                 amount = "100";
                 String scratchCardNo = UUID.randomUUID().toString();
                 rewardResponse = RewardResponse.builder()
@@ -78,7 +74,8 @@ public class RewardsDeciderService {
                         .rewardValue(amount)
                         .enryptedReward(Base64.getEncoder().encodeToString(amount.getBytes(StandardCharsets.UTF_8)))
                         .scratchCardNo(scratchCardNo).build();
-            } else {
+            }*/ /* removing coins as this feature is removed currently*/
+            else {
                 amount = amountProviderService.getRewardAmount();
                 String scratchCardNo = UUID.randomUUID().toString();
                 rewardResponse = RewardResponse.builder()
@@ -123,12 +120,12 @@ public class RewardsDeciderService {
             processorMap = new HashMap<>();
             processorMap.put(CASH, 0.0);
             processorMap.put(BTR_LUCK, 0.0);
-            processorMap.put(COINS, 0.0);
+            //processorMap.put(COINS, 0.0);
 
             counterMap = new HashMap<>();
             counterMap.put(CASH, 0);
             counterMap.put(BTR_LUCK, 0);
-            counterMap.put(COINS, 0);
+            //counterMap.put(COINS, 0);
         }
     }
 
@@ -153,7 +150,7 @@ public class RewardsDeciderService {
     private void initializeConfigMap() {
         configuredProcessorMap.put(CASH, Double.parseDouble(cashPercentage));
         configuredProcessorMap.put(BTR_LUCK, Double.parseDouble(btrLuckPercentage));
-        configuredProcessorMap.put(COINS, Double.parseDouble(coinsPercentage));
+        //configuredProcessorMap.put(COINS, Double.parseDouble(coinsPercentage));
     }
 
 }

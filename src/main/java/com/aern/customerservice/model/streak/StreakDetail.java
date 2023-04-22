@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import javax.validation.constraints.NotBlank;
-import java.sql.Timestamp;
 import java.time.LocalDate;
 
 @Getter
@@ -21,4 +20,5 @@ public class StreakDetail {
     private String phoneNumber;
     private int streakDays;
     private Long points;
+    private LocalDate lastUpdatedDate;
 }

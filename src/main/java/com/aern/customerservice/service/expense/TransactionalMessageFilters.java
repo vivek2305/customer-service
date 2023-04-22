@@ -74,11 +74,19 @@ public class TransactionalMessageFilters {
                                 expenseTransaction.getTransactionType().contains("CREDIT"))) {
                     expenseTransaction.setMerchant(expenseTransaction.getMerchant()+" "+ "TRANSFERS");
                 }
+                if (expenseTransaction.getMerchant().equals("unknown") &&
+                        !expenseTransaction.getPaymentMode().equals("others")
+                        && (expenseTransaction.getTransactionType().equals("DEBIT")
+                        || expenseTransaction.getTransactionType().equals("CREDIT"))) {
+                    expenseTransaction.setMerchant(expenseTransaction.getPaymentMode().toUpperCase()+" "+"TRANSACTION");
+                }
                 expenseTransaction.setSms(m.getBody());
                 expenseTransaction.generateExpenseId();
                 String category = expenseTransaction.getCategory().toLowerCase();
                 expenseTransaction.setIconLink(S3_URL+category.toLowerCase()+".svg");
-                entityList.add(expenseTransaction);
+                if (expenseTransaction.getAmount() > 0) {
+                    entityList.add(expenseTransaction);
+                }
             } catch (Exception ex) {
                 LOGGER.error("exception caught processing transaction :{}" + ex.getLocalizedMessage());
             }

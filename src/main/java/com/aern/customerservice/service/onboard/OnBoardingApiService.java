@@ -22,7 +22,6 @@ import org.springframework.util.StringUtils;
 
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Random;
 
@@ -71,7 +70,7 @@ public class OnBoardingApiService {
             customers.setPhoneNumber(phoneNumber);
             customers.setReferralId(referralIdGenerator(phoneNumber));
             customerRepository.save(customers);
-            customerRewardStreakService.addRewardPoints(phoneNumber,"200");
+            //customerRewardStreakService.addRewardPoints(phoneNumber,"200");
         } else {
             customer.setOtp(otp);
             customerRepository.save(customer);
@@ -79,7 +78,6 @@ public class OnBoardingApiService {
     }
 
     public ProfileResponse updateProfile(String phoneNumber, ProfileUpdateRequest profileUpdateRequest) {
-
         CustomerEntity customer = customerRepository.findByPhoneNumber(phoneNumber);
         if (customer == null) {
             throw new InvalidDataException(String.format("customer does not exists with :%s",phoneNumber));
@@ -92,26 +90,18 @@ public class OnBoardingApiService {
         customer.setFullName(profileUpdateRequest.getFullName());
         customer.setEmailId(profileUpdateRequest.getEmailId());
         customer.setDeviceId(profileUpdateRequest.getDeviceId());
-        if (Objects.nonNull(profileUpdateRequest.getReferralId())
-                && StringUtils.hasText(profileUpdateRequest.getReferralId())) {
-            LOGGER.info(String.format(" user registered by referral ID : %s ",profileUpdateRequest.getReferralId()));
-
-            CustomerEntity referralEntity = customerRepository.findByReferralId(profileUpdateRequest.getReferralId());
-
-            if (referralEntity.getReferralId().equals(profileUpdateRequest.getReferralId())) {
+        if (profileUpdateRequest.getReferralId() != null && StringUtils.hasText(profileUpdateRequest.getReferralId())){
+            CustomerEntity referredCustomer = customerRepository.findByReferralId(profileUpdateRequest.getReferralId());
+            if (referredCustomer == null) {
                 throw new InvalidDataException(
-                        String.format("cannot use your referralId : %s", profileUpdateRequest.getReferralId()));
-            } else if (referralEntity != null) {
-                LOGGER.info(String.format("adding referral points for %s at %s", phoneNumber, LocalDate.now()));
-                customerRewardStreakService.addRewardPoints(referralEntity.getPhoneNumber(),"100");
-            } else if (referralEntity.getReferralId().equals(profileUpdateRequest.getReferralId())) {
-                throw new InvalidDataException(
-                        String.format("cannot use your referralId : %s", profileUpdateRequest.getReferralId()));
-            } else {
-                throw new InvalidDataException(
-                        String.format("Invalid referralId provided: %s", profileUpdateRequest.getReferralId()));
+                        String.format("user does not exists with referralId : %s",profileUpdateRequest.getReferralId()));
             }
-
+            if (Objects.deepEquals(referredCustomer.getReferralId(), customer.getReferralId())) {
+                throw new InvalidDataException(
+                        String.format("user cannot use his referral ID:%s", customer.getReferralId()));
+            }
+            LOGGER.info("adding points to referred customer :{}",referredCustomer.getPhoneNumber());
+            customerRewardStreakService.addRewardPoints(referredCustomer.getPhoneNumber(),"100");
         }
         customerRepository.save(customer);
         ProfileResponse profile = new ProfileResponse();

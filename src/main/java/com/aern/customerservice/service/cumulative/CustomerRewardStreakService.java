@@ -35,7 +35,7 @@ public class CustomerRewardStreakService {
     private static final Long EIGHTY = 80L;
 
     private static final String BTR_LUCK = "BTR_LUCK";
-    private static final String CASH = "cash";
+    private static final String CASH = "CASH";
     private static final String COINS = "coins";
 
     public CustomerRewardStreakService(StreakRepository streakRepository,
@@ -48,14 +48,14 @@ public class CustomerRewardStreakService {
         this.rewardsDeciderService = rewardsDeciderService;
     }
 
-    public void addRewardPoints(String phoneNumber, String coins) {
-        LOGGER.info("START: adding reward points for phoneNumber :{} , coins :{}", phoneNumber, coins);
+    public void addRewardPoints(String phoneNumber, String chips) {
+        LOGGER.info("START: adding reward points for phoneNumber :{} , coins :{}", phoneNumber, chips);
         StreakEntity streakEntity = streakRepository.findByPhoneNumber(phoneNumber);
         if (Objects.nonNull(streakEntity)) {
-            streakEntity.setPoints(streakEntity.getPoints() + Long.parseLong(coins));
+            streakEntity.setPoints(streakEntity.getPoints() + Long.parseLong(chips));
             streakRepository.save(streakEntity);
         } else {
-            streakRepository.save(StreakEntity.builder().points(Long.valueOf(coins)).phoneNumber(phoneNumber).build());
+            streakRepository.save(StreakEntity.builder().points(Long.valueOf(chips)).phoneNumber(phoneNumber).build());
         }
     }
 
@@ -64,7 +64,8 @@ public class CustomerRewardStreakService {
         StreakEntity streakEntity = streakRepository.findByPhoneNumber(phoneNumber);
         if (Objects.isNull(streakEntity)) {
             StreakEntity newStreakEntity = StreakEntity.builder()
-                    .phoneNumber(phoneNumber).points(200L).lastUpdatedDate(LocalDate.now()).build();
+                    .streakDays(1)
+                    .phoneNumber(phoneNumber).points(220L).lastUpdatedDate(LocalDate.now()).build();
             streakRepository.save(newStreakEntity);
             StreakDetail streakDetail = new StreakDetail();
             BeanUtils.copyProperties(newStreakEntity, streakDetail);
@@ -74,20 +75,23 @@ public class CustomerRewardStreakService {
                 LOGGER.info("Data exists so returning the same existing data for :{}",phoneNumber);
                 StreakEntity streakEntity1 = streakRepository.findByPhoneNumber(phoneNumber);
                 return StreakDetail.builder().streakDays(streakEntity1.getStreakDays()).phoneNumber(phoneNumber)
+                        .lastUpdatedDate(streakEntity1.getLastUpdatedDate())
                         .points(streakEntity1.getPoints()).build();
             } else {
                 LOGGER.info("updating streak for :{}",phoneNumber);
                 streakEntity.setStreakDays(1 + streakEntity.getStreakDays());
                 streakEntity.setLastUpdatedDate(LocalDate.now());
-                if (streakEntity.getStreakDays() >= 0 && streakEntity.getStreakDays() <= 5) {
+                if (streakEntity.getStreakDays() > 0 && streakEntity.getStreakDays() <= 5) {
                     streakEntity.setPoints(TWENTY + streakEntity.getPoints());
                 } else if (streakEntity.getStreakDays() > 5 && streakEntity.getStreakDays() <= 10) {
                     streakEntity.setPoints(FORTY + streakEntity.getPoints());
                 } else if (streakEntity.getStreakDays() > 10 && streakEntity.getStreakDays() <= 50) {
                     streakEntity.setPoints(EIGHTY + streakEntity.getPoints());
-                } else {
-                    streakEntity.setPoints(FIFTY + streakEntity.getPoints());
                 }
+                /* reverted the code */
+                /*else {
+                    streakEntity.setPoints(FIFTY + streakEntity.getPoints());
+                }*/
             }
             streakRepository.save(streakEntity);
             if (streakEntity.getStreakDays() == 5 || streakEntity.getStreakDays() == 10

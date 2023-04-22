@@ -35,11 +35,9 @@ public class MerchantExtractor {
         } else if (cardMatcher.find()) {
             merchant = cardMatcher.group();
         } else if (genericUpiMatcher.find()) {
-            merchant = genericCardMatcher.group(1);
+            merchant = genericUpiMatcher.group(1);
             merchant = merchant.replaceAll("-@.*|\\..*", "");
             merchant = merchant.replace("VPA", "").trim();
-        } else if (genericCardMatcher.find()){
-            merchant = genericCardMatcher.group().trim().split("\\s")[0];
         } else if (cashMatcher.find()) {
             merchant = "CASH";
         }
