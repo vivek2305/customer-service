@@ -27,5 +27,6 @@ public class ProfileUpdateRequest {
     private String gender;
     private String referralId;
     private String deviceId;
+    private String upiId;
 
 }

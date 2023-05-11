@@ -90,6 +90,7 @@ public class OnBoardingApiService {
         customer.setFullName(profileUpdateRequest.getFullName());
         customer.setEmailId(profileUpdateRequest.getEmailId());
         customer.setDeviceId(profileUpdateRequest.getDeviceId());
+        customer.setUpiId(profileUpdateRequest.getUpiId());
         if (profileUpdateRequest.getReferralId() != null && StringUtils.hasText(profileUpdateRequest.getReferralId())){
             CustomerEntity referredCustomer = customerRepository.findByReferralId(profileUpdateRequest.getReferralId());
             if (referredCustomer == null) {

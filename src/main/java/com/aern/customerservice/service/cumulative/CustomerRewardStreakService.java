@@ -31,7 +31,6 @@ public class CustomerRewardStreakService {
     private final RewardsDeciderService rewardsDeciderService;
     private static final Long TWENTY = 20L;
     private static final Long FORTY = 40L;
-    public static final Long FIFTY = 50L;
     private static final Long EIGHTY = 80L;
 
     private static final String BTR_LUCK = "BTR_LUCK";
@@ -81,25 +80,20 @@ public class CustomerRewardStreakService {
                 LOGGER.info("updating streak for :{}",phoneNumber);
                 streakEntity.setStreakDays(1 + streakEntity.getStreakDays());
                 streakEntity.setLastUpdatedDate(LocalDate.now());
-                if (streakEntity.getStreakDays() > 0 && streakEntity.getStreakDays() <= 5) {
+                if(streakEntity.getStreakDays() > 0 && streakEntity.getStreakDays() <= 10) {
+                    getMonetoryRewards(phoneNumber, streakEntity.getStreakDays());
+                } else if (streakEntity.getStreakDays() > 10 && streakEntity.getStreakDays() <= 20){
+                    getMonetoryRewards(phoneNumber, streakEntity.getStreakDays());
+                } else if (streakEntity.getStreakDays() > 20 && streakEntity.getStreakDays() <= 25) {
                     streakEntity.setPoints(TWENTY + streakEntity.getPoints());
-                } else if (streakEntity.getStreakDays() > 5 && streakEntity.getStreakDays() <= 10) {
+                } else if (streakEntity.getStreakDays() > 25 && streakEntity.getStreakDays() <= 30) {
                     streakEntity.setPoints(FORTY + streakEntity.getPoints());
-                } else if (streakEntity.getStreakDays() > 10 && streakEntity.getStreakDays() <= 50) {
+                } else {
                     streakEntity.setPoints(EIGHTY + streakEntity.getPoints());
                 }
-                /* reverted the code */
-                /*else {
-                    streakEntity.setPoints(FIFTY + streakEntity.getPoints());
-                }*/
             }
             streakRepository.save(streakEntity);
-            if (streakEntity.getStreakDays() == 5 || streakEntity.getStreakDays() == 10
-                    || streakEntity.getStreakDays() == 15 || streakEntity.getStreakDays() == 20
-                    || streakEntity.getStreakDays() == 25 || streakEntity.getStreakDays() == 30
-                    || streakEntity.getStreakDays() == 35 || streakEntity.getStreakDays() == 40
-                    || streakEntity.getStreakDays() == 45 || streakEntity.getStreakDays() == 50) {
-
+            if (streakEntity.getStreakDays() > 20 && streakEntity.getStreakDays() % 5 == 0) {
                 getRewards(phoneNumber);
             }
             StreakDetail streakDetail = new StreakDetail();
@@ -111,6 +105,25 @@ public class CustomerRewardStreakService {
     public RewardResponse getRewards(String phoneNumber) {
         LOGGER.info("getting rewards for phoneNumber:{}",phoneNumber);
         RewardResponse rewardResponse = rewardsDeciderService.provideScratchCardDetails();
+        scratchCardRepository.save(ScratchCardEntity.builder()
+                .scratchCardNum(rewardResponse.getScratchCardNo())
+                .phoneNumber(phoneNumber)
+                .encryptedCardValue(rewardResponse.getEnryptedReward())
+                .scratchCardValue(rewardResponse.getRewardValue())
+                .rewardType(rewardResponse.getRewardType())
+                .status("ISSUED").build());
+        rewardResponse.setRewardValue("");
+        return rewardResponse;
+    }
+
+    public RewardResponse getMonetoryRewards(final String phoneNumber, final int streakDay) {
+        LOGGER.info("Get monetory rewards for 1-20 days for phoneNumber:{}",phoneNumber);
+        RewardResponse rewardResponse = new RewardResponse();
+        if(streakDay <= 10) {
+            rewardResponse = rewardsDeciderService.getFirstTenDayReward();
+        } else {
+            rewardResponse = rewardsDeciderService.getSecondTenDayReward();
+        }
         scratchCardRepository.save(ScratchCardEntity.builder()
                 .scratchCardNum(rewardResponse.getScratchCardNo())
                 .phoneNumber(phoneNumber)
